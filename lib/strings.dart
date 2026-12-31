@@ -1,0 +1,72 @@
+/// 表示文言の辞書。英語などを追加する場合は言語ごとのMapを足して `lang` を切り替える。
+const Map<String, Map<String, String>> dictionaries = {'ja': ja};
+String lang = 'ja';
+
+String t(String k) => dictionaries[lang]?[k] ?? ja[k] ?? k;
+
+const periodNames = ['あさ', 'かえったら', 'よる'];
+const periodIcons = ['🌅', '🎒', '🌙'];
+const weekdayNames = ['月', '火', '水', '木', '金', '土', '日'];
+String wdName(int weekday) => weekdayNames[weekday - 1];
+
+const ja = <String, String>{
+  'app': 'Family Board',
+  'sample_badge': 'サンプル表示中',
+  'back_board': 'みんなにもどる',
+  'my_today': 'わたしの今日',
+  'next_is': 'つぎはこれ',
+  'done_btn': 'できた！',
+  'undo_btn': 'もどす',
+  'add_own': '＋じぶんでえらぶ',
+  'sticker_book': 'シールちょう',
+  'my_goal': 'じぶんのもくひょう',
+  'my_plan': 'じぶんの予定',
+  'resting_now': 'いまはおやすみ',
+  'all_done': 'できたね！',
+  'others_n': 'ほかに{n}件',
+  'progress': '{a} / {b} 完了',
+  'save_fail': 'ほぞんできません。もういちど',
+  'left_over': '{p}のやり残し {n}件',
+  'chore_mark': 'とうばん',
+  'no_tasks': 'この時間のよていはありません',
+  'sub_wait': 'とうばんは おうちのひとが きめるよ',
+  'paused': 'おやすみ',
+  'family_goal': 'みんなの目標',
+  'no_goal': '家族の目標は未設定です',
+  'left_stars': 'あと{n}つ',
+  'goal_reached': '🎉 みんなでたっせい！ おうちのひとに つたえよう',
+  'coop_today': '今日できるきょうりょく',
+  'coop_none': '今日のきょうりょくは ありません',
+  'lock': '保護者',
+  'enter_pin': 'PINを入力',
+  'set_pin': '保護者のPINを設定（4けた）',
+  'set_pin2': 'もう一度入力',
+  'pin_wrong': 'PINがちがいます',
+  'pin_mismatch': '一致しません。最初からやり直してください',
+  'pin_note': 'PINは誤操作防止用です。共用端末に機密情報は記録しないでください。',
+  'exit': '退出',
+  'close': 'とじる',
+  'cancel': 'キャンセル',
+  'ok': 'OK',
+  'save': '保存',
+  'delete': '削除',
+  'edit': '編集',
+  'add': '追加',
+  'next': 'つぎへ',
+  'm_children': '子ども',
+  'm_plans': '予定',
+  'm_chores': '当番',
+  'm_today': '今日だけ変更',
+  'm_goals': '目標',
+  'm_home': '家庭の設定',
+  'picker_title': 'なにをする？',
+  'free_text': 'じぶんで書く',
+  'week_this': 'こんしゅう',
+  'week_last': 'せんしゅう',
+  'goal_pick': 'こんしゅうは なにを がんばる？',
+  'goal_days': '何日？',
+  'goal_clear': 'クリア！ きねんシール',
+  'goal_progress': '{a} / {b} 日',
+  'sticker_get': 'シールゲット！',
+  'sample_note': 'いまはサンプルです。保護者設定の「家庭の設定」から本番に切り替えられます。',
+};

@@ -50,10 +50,12 @@ void main() {
 
   test('レベル: 自分で追加した予定は経験値にならない。段階が上がる', () {
     expect(levelOf(0), 1);
-    expect(levelOf(10), 1);
-    expect(levelOf(11), 2);
-    expect(xpForLevel(3), 23);
-    expect(levelOf(23), 3);
+    expect(xpForLevel(2), 17);
+    expect(xpForLevel(3), 36);
+    expect(levelOf(16), 1);
+    expect(levelOf(17), 2);
+    expect(levelOf(36), 3);
+    expect(xpForLevel(20), 665);
     expect(catStage(1), 0);
     expect(catStage(3), 1);
     expect(catStage(16), 7);
@@ -64,15 +66,13 @@ void main() {
     s.complete(s.tasks.single.id, '2025-06-02', 1);
     expect(s.catXp, 0);
     finish(s, '2025-06-02', ['c1', 'c2']);
-    expect(s.catXp, 2);
+    expect(s.catXp, 2 + 5); // 2件 + 全部できたボーナス
     expect(Tz.isDate('2025-06-02'), true);
   });
 
-  test('XP: 1日20まで。れんぞくボーナスは控えめ', () {
-    expect(streakBonus(2), 0);
-    expect(streakBonus(3), 1);
-    expect(streakBonus(7), 2);
-    expect(streakBonus(30), 3);
-    expect(xpDailyCap, 20);
+  test('XP: 1日10まで。全部できたら+5', () {
+    expect(xpDailyCap, 10);
+    expect(xpAllDoneBonus, 5);
+    expect(xpToNext(10), 35);
   });
 }

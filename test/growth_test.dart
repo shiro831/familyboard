@@ -50,12 +50,15 @@ void main() {
 
   test('レベル: 自分で追加した予定は経験値にならない。段階が上がる', () {
     expect(levelOf(0), 1);
-    expect(levelOf(10), 2);
-    expect(levelOf(30), 3);
+    expect(levelOf(10), 1);
+    expect(levelOf(11), 2);
+    expect(xpForLevel(3), 23);
+    expect(levelOf(23), 3);
     expect(catStage(1), 0);
-    expect(catStage(5), 1);
-    expect(catStage(10), 2);
-    expect(catStage(20), 3);
+    expect(catStage(3), 1);
+    expect(catStage(16), 7);
+    expect(catStage(20), 9);
+    expect(catStage(60), 9);
     final s = mk();
     s.addOwn('c1', '2025-06-02', 1, 'x', '⭐', null);
     s.complete(s.tasks.single.id, '2025-06-02', 1);

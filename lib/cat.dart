@@ -5,7 +5,15 @@ import 'store.dart';
 import 'strings.dart';
 import 'ui.dart';
 
-const catNames = ['こねこ', 'わかねこ', 'ぼうけんねこ', 'でんせつのねこ'];
+const catNames = ['こねこ', 'すずねこ', 'スカーフねこ', 'ぼうしねこ', 'ぼうけんねこ', 'ナイトねこ', 'おうじねこ', 'おうさまねこ', 'でんせつのねこ', 'ほしのまもりねこ'];
+
+/// レベルごとに増える「もちもの」（Lv2から）
+const catItems = [
+  ['🐟', 'さかな'], ['🧶', 'けいとだま'], ['🥛', 'ミルク'], ['⚽', 'ボール'], ['🌸', 'はな'],
+  ['🎒', 'おべんとう'], ['🍙', 'おにぎり'], ['🏆', 'トロフィー'], ['🎀', 'リボン'], ['📚', 'ほん'],
+  ['🎈', 'ふうせん'], ['🔭', 'ぼうえんきょう'], ['🗺️', 'ちず'], ['🍡', 'おだんご'], ['🎐', 'ふうりん'],
+  ['🪁', 'たこ'], ['🎆', 'はなび'], ['💎', 'ほうせき'], ['👑', 'きんのかんむり'],
+];
 
 String catAsset(int stage) => 'assets/cat/cat${stage + 1}.png';
 
@@ -102,7 +110,7 @@ Future<void> openCat(BuildContext context, Store store) {
           title: '🐱 ${t('cat_name')}',
           width: 560,
           child: Column(children: [
-            SizedBox(height: 190, child: Image.asset(catAsset(stg), fit: BoxFit.contain)),
+            SizedBox(height: 170, child: Image.asset(catAsset(stg), fit: BoxFit.contain)),
             Text(catNames[stg], style: ts(18, c: inkSoft, w: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(t('lv').replaceAll('{n}', '$lv'), style: ts(34, w: FontWeight.w900, c: const Color(0xFFB98300))),
@@ -113,7 +121,24 @@ Future<void> openCat(BuildContext context, Store store) {
             ),
             const SizedBox(height: 6),
             Text(t('to_next').replaceAll('{n}', '${nxt - xp}'), style: ts(16, c: inkSoft, w: FontWeight.w700)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            Align(alignment: Alignment.centerLeft, child: Text(t('items'), style: ts(16, w: FontWeight.w800, c: inkSoft))),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (var i = 0; i < catItems.length; i++)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(color: lv >= i + 2 ? Colors.white : const Color(0xFFF1ECE0), borderRadius: BorderRadius.circular(14), border: Border.all(color: lineColor)),
+                  child: lv >= i + 2
+                      ? Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(catItems[i][0], style: const TextStyle(fontSize: 18, fontFamilyFallback: fontFallback)),
+                          const SizedBox(width: 4),
+                          Text(catItems[i][1], style: ts(13, w: FontWeight.w700)),
+                        ])
+                      : Text('Lv${i + 2}  ？', style: ts(13, c: inkSoft, w: FontWeight.w700)),
+                ),
+            ]),
+            const SizedBox(height: 14),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),

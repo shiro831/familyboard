@@ -476,8 +476,11 @@ extension Growth on AppState {
   int get catXp => tasks.where((k) => k.done && !k.own).length;
 }
 
+/// レベル N → N+1 に必要な経験値（上がるほど少しずつ増えるが、緩やか）
+int xpToNext(int l) => 10 + l;
+
 /// レベル L に必要な累計経験値
-int xpForLevel(int l) => 5 * l * (l - 1);
+int xpForLevel(int l) => 10 * (l - 1) + l * (l - 1) ~/ 2;
 int levelOf(int xp) {
   var l = 1;
   while (l < 99 && xp >= xpForLevel(l + 1)) {
@@ -486,5 +489,12 @@ int levelOf(int xp) {
   return l;
 }
 
-/// 成長の段階 0..3（子ねこ／こねこ／おおきいねこ／でんせつ）
-int catStage(int level) => level < 5 ? 0 : level < 10 ? 1 : level < 20 ? 2 : 3;
+/// 姿が変わるレベル（10段階）
+const stageLevels = [1, 3, 5, 7, 9, 11, 13, 15, 17, 20];
+int catStage(int level) {
+  var st = 0;
+  for (var i = 0; i < stageLevels.length; i++) {
+    if (level >= stageLevels[i]) st = i;
+  }
+  return st;
+}

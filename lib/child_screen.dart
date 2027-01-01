@@ -44,6 +44,11 @@ class _ChildScreenState extends State<ChildScreen> {
     busy.remove(k.id);
   }
 
+  Future<void> _delete(Task k) async {
+    final ok = await confirmDialog(context, st, t('del_title'), k.name, ok: t('del_btn'), color: const Color(0xFFD9541E));
+    if (ok) await st.removeOwn(k.id);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: st,
@@ -270,11 +275,30 @@ class _ChildScreenState extends State<ChildScreen> {
           const SizedBox(width: 16),
           // 「できた！」ボタンと同じ位置にはシールだけを置き、取消は左側に離す
           SizedBox(width: 170, child: Center(child: _Sticker(c: c, fresh: fresh.contains(k.id), key: ValueKey('st_${k.id}')))),
-        ] else
+        ] else ...[
+          if (k.own) ...[
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: ValueKey('del_${k.id}'),
+                borderRadius: BorderRadius.circular(22),
+                onTap: () => _delete(k),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: lineColor, width: 1.6)),
+                  child: Text('🗑️ ${t('del_btn')}', style: ts(15, c: inkSoft, w: FontWeight.w700)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
           SizedBox(
             width: 170,
             child: BigButton(t('done_btn'), key: ValueKey('done_${k.id}'), color: Color(p.accent), height: 60, fontSize: 23, width: 170, onTap: () => _done(k)),
           ),
+        ],
       ]),
     );
   }

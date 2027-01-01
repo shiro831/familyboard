@@ -162,6 +162,11 @@ class Store extends ChangeNotifier {
     return _mutate((n) => n.addOwn(child, today, period, name, icon, cat));
   }
 
+  Future<bool> removeOwn(String id) async {
+    if (!await _guard(today)) return false;
+    return _mutate((n) => n.removeOwn(id));
+  }
+
   Future<bool> setPin(String pin) async {
     final h = pinHash(pin);
     await repo.setPin(h);

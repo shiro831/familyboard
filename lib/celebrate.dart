@@ -159,3 +159,35 @@ class _FxPainter extends CustomPainter {
   @override
   bool shouldRepaint(_FxPainter o) => o.v != v;
 }
+
+/// ずっとジャンプするかぼす（トップ画面の金色カード用）
+class JumpCat extends StatefulWidget {
+  const JumpCat({super.key, required this.stage, this.size = 88});
+  final int stage;
+  final double size;
+  @override
+  State<JumpCat> createState() => _JumpCatState();
+}
+
+class _JumpCatState extends State<JumpCat> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: widget.size,
+        height: widget.size + 16,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, child) {
+            final h = math.sin(_c.value * math.pi).abs() * 16;
+            return Align(alignment: Alignment.bottomCenter, child: Transform.translate(offset: Offset(0, -h), child: child));
+          },
+          child: SizedBox(height: widget.size, child: Image.asset(catAsset(widget.stage), fit: BoxFit.contain)),
+        ),
+      );
+}

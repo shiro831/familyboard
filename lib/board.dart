@@ -194,8 +194,9 @@ class _ChildCard extends StatelessWidget {
     ];
     final p = c.pal;
     final streak = s.childStreak(c.id, today);
+    final gold = active.isNotEmpty && doneN == active.length;
     return Material(
-      color: Color(p.soft),
+      color: gold ? const Color(0xFFFFE27A) : Color(p.soft),
       borderRadius: BorderRadius.circular(28),
       child: InkWell(
         key: ValueKey('card_${c.id}'),
@@ -205,13 +206,18 @@ class _ChildCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Color(p.accent).withValues(alpha: .25), width: 2),
+            gradient: gold ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF3B8), Color(0xFFFFD45C), Color(0xFFFFEBA6)]) : null,
+            boxShadow: gold ? [BoxShadow(color: const Color(0xFFFFC400).withValues(alpha: .55), blurRadius: 18)] : null,
+            border: gold ? Border.all(color: const Color(0xFFE0A100), width: 4) : Border.all(color: Color(p.accent).withValues(alpha: .25), width: 2),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: EdgeInsets.only(left: row == 1 && col == 1 ? 52 : 0, right: row == 1 && col == 0 ? 52 : 0),
               child: Row(children: [
-                Avatar(c, size: 58),
+                Stack(clipBehavior: Clip.none, children: [
+                  Avatar(c, size: 58),
+                  if (gold) const Positioned(top: -16, left: 12, child: Text('👑', style: TextStyle(fontSize: 28, fontFamilyFallback: fontFallback))),
+                ]),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -223,7 +229,7 @@ class _ChildCard extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 10),
-            Expanded(child: _Next(c: c, todo: todo, active: active, sub: sub, doneN: doneN)),
+            Expanded(child: _Next(c: c, todo: todo, active: active, sub: sub, doneN: doneN, period: period)),
             Padding(
               padding: EdgeInsets.only(left: row == 0 && col == 1 ? 52 : 0),
               child: Row(children: [
@@ -261,7 +267,8 @@ class _Ring extends StatelessWidget {
 }
 
 class _Next extends StatelessWidget {
-  const _Next({required this.c, required this.todo, required this.active, required this.sub, required this.doneN});
+  const _Next({required this.c, required this.todo, required this.active, required this.sub, required this.doneN, required this.period});
+  final int period;
   final Child c;
   final List<Task> todo, active, sub;
   final int doneN;
@@ -293,9 +300,9 @@ class _Next extends StatelessWidget {
       body = Text('🤚 ${t('sub_wait')}', style: ts(20, w: FontWeight.w800));
     } else if (active.isNotEmpty && doneN == active.length) {
       body = Row(children: [
-        const Text('🌟', style: TextStyle(fontSize: 44, fontFamilyFallback: fontFallback)),
-        const SizedBox(width: 12),
-        Text('「${t('all_done')}」', style: ts(24, w: FontWeight.w800)),
+        const Text('🎆', style: TextStyle(fontSize: 44, fontFamilyFallback: fontFallback)),
+        const SizedBox(width: 10),
+        Expanded(child: Text(t('period_all').replaceAll('{p}', periodNames[period]), style: ts(26, w: FontWeight.w900, c: const Color(0xFF7A4B00)))),
       ]);
     } else {
       body = Row(children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'calendar.dart';
+import 'celebrate.dart';
 import 'logic.dart';
 import 'model.dart';
 import 'store.dart';
@@ -31,6 +32,13 @@ class _ChildScreenState extends State<ChildScreen> {
     if (ok) {
       if (st.s.sound) beep();
       if (mounted) setState(() => fresh.add(k.id));
+      final c = st.s.child(k.child);
+      final grp = st.s.tasksOf(k.child, st.today, k.period).where((x) => !x.off).toList();
+      if (c != null && grp.isNotEmpty && grp.every((x) => x.done) && mounted) {
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) showPeriodCelebrate(context, st, c, k.period);
+        });
+      }
       Future.delayed(const Duration(milliseconds: 1400), () {
         if (mounted) setState(() => fresh.remove(k.id));
       });

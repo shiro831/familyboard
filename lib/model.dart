@@ -40,6 +40,10 @@ const activities = <Activity>[
   Activity('sleep', '🛏️', 'ねる準備', 'ねるじゅんび'),
   Activity('pet', '🐶', 'ペットのお世話', 'ペットのおせわ'),
   Activity('plant', '🌱', '水やり', 'みずやり'),
+  Activity('dekitas', '💻', 'デキタス', 'デキタス'),
+  Activity('baseball', '⚾', '野球の練習', 'やきゅうのれんしゅう'),
+  Activity('soccer', '⚽', 'サッカーの練習', 'サッカーのれんしゅう'),
+  Activity('basket', '🏀', 'バスケの練習', 'バスケのれんしゅう'),
 ];
 Activity? actById(String? id) {
   for (final a in activities) {

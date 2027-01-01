@@ -48,9 +48,18 @@ class Store extends ChangeNotifier {
     } else {
       s = seedSample(nowLocal);
     }
+    if (s.sample) {
+      const cols = {'c1': 2, 'c2': 3, 'c3': 0, 'c4': 4};
+      for (final c in s.children) {
+        if (cols.containsKey(c.id)) c.color = cols[c.id]!;
+        for (final a in ['dekitas', 'baseball', 'soccer', 'basket']) {
+          if (!c.cands.contains(a)) c.cands.add(a);
+        }
+      }
+    }
     today = Tz.ds(nowLocal);
     final changed = s.ensureDay(today);
-    if (raw == null || changed) {
+    if (raw == null || changed || s.sample) {
       try {
         await repo.save(jsonEncode(s.toJson()));
       } catch (_) {}
@@ -190,10 +199,10 @@ class Store extends ChangeNotifier {
 AppState seedSample(DateTime local) {
   final s = AppState();
   s.children = [
-    Child('c1', 'Fumi', '🚀', 0, 'free', ['reading', 'exercise', 'study', 'piano', 'drawing', 'chore']),
-    Child('c2', 'Yuka', '☀️', 1, 'choose', ['reading', 'exercise', 'chore', 'drawing', 'piano', 'pet']),
-    Child('c3', 'Kei', '🐢', 2, 'list', ['reading', 'exercise', 'chore', 'tidy', 'drawing']),
-    Child('c4', 'Kasumi', '🐰', 3, 'picture', ['reading', 'drawing', 'tidy', 'exercise']),
+    Child('c1', 'Fumi', '🚀', 2, 'free', ['reading', 'exercise', 'study', 'piano', 'drawing', 'chore', 'dekitas', 'baseball', 'soccer', 'basket']),
+    Child('c2', 'Yuka', '☀️', 3, 'choose', ['reading', 'exercise', 'chore', 'drawing', 'piano', 'pet', 'dekitas', 'baseball', 'soccer', 'basket']),
+    Child('c3', 'Kei', '🐢', 0, 'list', ['reading', 'exercise', 'chore', 'tidy', 'drawing', 'dekitas', 'baseball', 'soccer', 'basket']),
+    Child('c4', 'Kasumi', '🐰', 4, 'picture', ['reading', 'drawing', 'tidy', 'exercise', 'dekitas', 'baseball', 'soccer', 'basket']),
   ];
   final all = ['c1', 'c2', 'c3', 'c4'];
   final today = Tz.ds(local);

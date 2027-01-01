@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'logic.dart';
 import 'model.dart';
 import 'store.dart';
@@ -231,7 +231,7 @@ Widget card(Widget child, {Color? bg}) => Container(
 Widget label(String s) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 6), child: Text(s, style: ts(16, c: inkSoft, w: FontWeight.w800)));
 
 InputDecoration deco(String hint) => InputDecoration(
-      hintText: hint,
+      hintText: tr(hint),
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

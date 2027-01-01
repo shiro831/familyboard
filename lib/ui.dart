@@ -1,5 +1,9 @@
 import 'dart:js_interop';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart' as m show Text;
+import 'i18n.dart';
+import 'strings.dart';
+export 'i18n.dart' show tr;
 import 'package:web/web.dart' as web;
 import 'model.dart';
 import 'store.dart';
@@ -10,6 +14,34 @@ const inkSoft = Color(0xFF5B6682);
 const lineColor = Color(0xFFEADFCB);
 const cardWhite = Color(0xFFFFFFFF);
 const fontFallback = ['Noto Sans JP', 'Apple Color Emoji', 'Noto Color Emoji', 'Hiragino Sans', 'sans-serif'];
+
+/// 言語切り替えに対応する Text。日本語の文字列は英語モードで辞書を通す。
+class Text extends StatelessWidget {
+  const Text(this.data, {super.key, this.style, this.textAlign, this.maxLines, this.overflow});
+  final String data;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  @override
+  Widget build(BuildContext context) => m.Text(tr(data), style: style, textAlign: textAlign, maxLines: maxLines, overflow: overflow);
+}
+
+const _langKey = 'fb_lang';
+void loadLang() {
+  try {
+    final v = web.window.localStorage.getItem(_langKey);
+    if (v == 'en' || v == 'ja') lang = v!;
+  } catch (_) {}
+}
+
+void setLang(String l, Store store) {
+  lang = l;
+  try {
+    web.window.localStorage.setItem(_langKey, l);
+  } catch (_) {}
+  store.touch();
+}
 
 TextStyle ts(double size, {FontWeight w = FontWeight.w600, Color c = ink, double? h}) =>
     TextStyle(fontSize: size, fontWeight: w, color: c, height: h, fontFamilyFallback: fontFallback);

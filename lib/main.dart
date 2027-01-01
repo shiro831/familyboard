@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'board.dart';
+import 'logic.dart';
+import 'strings.dart';
 import 'repo.dart';
 import 'store.dart';
 import 'ui.dart';
@@ -12,6 +14,7 @@ final msgKey = GlobalKey<ScaffoldMessengerState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  loadLang();
   final repo = await HiveRepo.open();
   final store = Store(repo);
   await store.init();
@@ -30,6 +33,7 @@ class _AppState extends State<FamilyBoardApp> with WidgetsBindingObserver {
   Timer? _t;
   int _errSeq = 0;
   int _dateSeq = 0;
+  int _maxLv = 0;
 
   Store get st => widget.store;
 
@@ -39,6 +43,7 @@ class _AppState extends State<FamilyBoardApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _errSeq = st.saveErrorSeq;
     _dateSeq = st.dateChangeSeq;
+    _maxLv = levelOf(st.s.catXp);
     st.addListener(_onStore);
     _t = Timer.periodic(const Duration(seconds: 2), (_) => _idle());
   }
@@ -63,16 +68,21 @@ class _AppState extends State<FamilyBoardApp> with WidgetsBindingObserver {
     if (ctx == null || m == null) return;
     if (st.saveErrorSeq != _errSeq) {
       _errSeq = st.saveErrorSeq;
-      toast(ctx, 'ほぞんできません。もういちど', error: true);
+      toast(ctx, tr('ほぞんできません。もういちど'), error: true);
     }
     if (st.dateChangeSeq != _dateSeq) {
       _dateSeq = st.dateChangeSeq;
       navKey.currentState?.popUntil((r) => r.isFirst);
-      toast(ctx, 'あたらしい日になりました。きょうの よていを ひょうじします');
+      toast(ctx, tr('あたらしい日になりました。きょうの よていを ひょうじします'));
+    }
+    final lv = levelOf(st.s.catXp);
+    if (lv > _maxLv) {
+      _maxLv = lv;
+      toast(ctx, t('level_up').replaceAll('{n}', '$lv'));
     }
     if (st.staleNotice) {
       st.staleNotice = false;
-      toast(ctx, 'ひょうじを あたらしくしました。もういちど ためしてね');
+      toast(ctx, tr('ひょうじを あたらしくしました。もういちど ためしてね'));
     }
   }
 

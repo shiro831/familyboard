@@ -1,13 +1,16 @@
 /// 表示文言の辞書。英語などを追加する場合は言語ごとのMapを足して `lang` を切り替える。
-const Map<String, Map<String, String>> dictionaries = {'ja': ja};
+const Map<String, Map<String, String>> dictionaries = {'ja': ja, 'en': en};
 String lang = 'ja';
 
 String t(String k) => dictionaries[lang]?[k] ?? ja[k] ?? k;
 
-const periodNames = ['あさ', 'かえったら', 'よる'];
+List<String> get periodNames => lang == 'en' ? const ['Morning', 'After school', 'Evening'] : const ['あさ', 'かえったら', 'よる'];
 const periodIcons = ['🌅', '🎒', '🌙'];
 const weekdayNames = ['月', '火', '水', '木', '金', '土', '日'];
-String wdName(int weekday) => weekdayNames[weekday - 1];
+const weekdayNamesEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const weekdayLongEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const monthNamesEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+String wdName(int weekday) => (lang == 'en' ? weekdayNamesEn : weekdayNames)[weekday - 1];
 
 const ja = <String, String>{
   'app': 'Family Board',
@@ -68,5 +71,95 @@ const ja = <String, String>{
   'goal_clear': 'クリア！ きねんシール',
   'goal_progress': '{a} / {b} 日',
   'sticker_get': 'シールゲット！',
+  'lv': 'Lv.{n}',
+  'cat_name': 'みけ',
+  'streak_n': '{n}日',
+  'streak_chip': '🔥 {n}日れんぞく',
+  'family_streak': 'みんなのれんぞく',
+  'best': 'ベスト {n}日',
+  'say_0': 'きょうも がんばろう！',
+  'say_1': 'いいちょうし！',
+  'say_2': 'みんなすごい！',
+  'to_next': 'つぎのレベルまで あと {n}',
+  'cat_help': 'みんなで できた！を ふやすと、みけが おおきくなるよ。じぶんで ついかした よていは カウントされません。',
+  'level_up': '🐱 みけが レベル{n}に なったよ！',
+  'streak_rule': 'れんぞく: その日に1つでも できた！を おした日が つながります（よていが ない日は おやすみ）',
+  'lang_btn': 'EN',
   'sample_note': 'いまはサンプルです。保護者設定の「家庭の設定」から本番に切り替えられます。',
+};
+
+const en = <String, String>{
+  'app': 'Family Board',
+  'sample_badge': 'Sample data',
+  'back_board': 'Back to everyone',
+  'my_today': 'My day',
+  'next_is': 'Up next',
+  'done_btn': 'Done!',
+  'undo_btn': 'Undo',
+  'add_own': '+ Add my own',
+  'sticker_book': 'Sticker book',
+  'my_goal': 'My goal',
+  'my_plan': 'My own plan',
+  'resting_now': 'Nothing to do now',
+  'all_done': 'All done!',
+  'others_n': '+{n} more',
+  'progress': '{a} / {b} done',
+  'save_fail': "Couldn't save. Please try again.",
+  'left_over': 'Left from {p}: {n}',
+  'chore_mark': 'Chore',
+  'no_tasks': 'Nothing planned for this time',
+  'sub_wait': 'A grown-up will pick who does this',
+  'paused': 'Resting',
+  'family_goal': 'Family goal',
+  'no_goal': 'No family goal set',
+  'left_stars': '{n} to go',
+  'goal_reached': '🎉 We did it together! Tell a grown-up',
+  'coop_today': "Today's team tasks",
+  'coop_none': 'No team tasks today',
+  'lock': 'Parents',
+  'enter_pin': 'Enter PIN',
+  'set_pin': 'Set a parent PIN (4 digits)',
+  'set_pin2': 'Enter it again',
+  'pin_wrong': 'Wrong PIN',
+  'pin_mismatch': "PINs don't match. Please start over.",
+  'pin_note': 'The PIN only prevents accidental changes. Do not store sensitive information on a shared device.',
+  'exit': 'Exit',
+  'close': 'Close',
+  'cancel': 'Cancel',
+  'ok': 'OK',
+  'save': 'Save',
+  'delete': 'Delete',
+  'edit': 'Edit',
+  'add': 'Add',
+  'next': 'Next',
+  'm_children': 'Kids',
+  'm_plans': 'Plans',
+  'm_chores': 'Chores',
+  'm_today': "Today's changes",
+  'm_goals': 'Goals',
+  'm_home': 'Home settings',
+  'picker_title': 'What will you do?',
+  'free_text': 'Write my own',
+  'week_this': 'This week',
+  'week_last': 'Last week',
+  'goal_pick': 'What will you work on this week?',
+  'goal_days': 'How many days?',
+  'goal_clear': 'Cleared! Badge sticker',
+  'goal_progress': '{a} / {b} days',
+  'sticker_get': 'Got a sticker!',
+  'sample_note': 'This is sample data. Switch to real use in Parent settings > Home settings.',
+  'lv': 'Lv.{n}',
+  'cat_name': 'Mike',
+  'streak_n': '{n} days',
+  'streak_chip': '🔥 {n}-day streak',
+  'family_streak': 'Family streak',
+  'best': 'Best {n} days',
+  'say_0': "Let's do it today!",
+  'say_1': 'Going great!',
+  'say_2': 'You are amazing!',
+  'to_next': '{n} more to next level',
+  'cat_help': "Every time you tap Done, Mike grows. Plans you add yourself don't count.",
+  'level_up': '🐱 Mike reached level {n}!',
+  'streak_rule': 'Streak: days in a row with at least one Done (days with no plans are skipped)',
+  'lang_btn': '日本語',
 };

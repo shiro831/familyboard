@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'logic.dart';
 import 'model.dart';
 import 'store.dart';
@@ -296,7 +296,20 @@ class _ChildScreenState extends State<ChildScreen> {
     final p = c.pal;
     final s = st.s;
     
+    final sk = s.childStreak(c.id, st.today);
     return Column(children: [
+      Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(color: const Color(0xFFFFEFD9), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFF2C66B), width: 1.6)),
+        child: Row(children: [
+          const Text('🔥', style: TextStyle(fontSize: 30, fontFamilyFallback: fontFallback)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(t('streak_n').replaceAll('{n}', '${sk.current}'), style: ts(26, w: FontWeight.w900, c: const Color(0xFFD9541E)))),
+          Text(t('best').replaceAll('{n}', '${sk.best}'), style: ts(13, c: inkSoft, w: FontWeight.w700)),
+        ]),
+      ),
       Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
@@ -439,7 +452,7 @@ class _ChildScreenState extends State<ChildScreen> {
                     maxLength: 20,
                     style: ts(22),
                     decoration: InputDecoration(
-                      hintText: 'なにをする？',
+                      hintText: tr('なにをする？'),
                       counterText: '',
                       filled: true,
                       fillColor: Colors.white,

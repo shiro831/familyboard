@@ -422,3 +422,69 @@ String? _validate(AppState s) {
   if (s.gen.any((d) => !Tz.isDate(d))) return '日付情報が不正です';
   return null;
 }
+
+// ======================= れんぞく・みけのレベル =======================
+class Streak {
+  const Streak(this.current, this.best);
+  final int current, best;
+}
+
+extension Growth on AppState {
+  /// 指定の子どもの「れんぞく」。1つでもできた日が続く。予定のない日はおやすみ（途切れない）。
+  /// アプリを開かなかった日（日別予定が生成されていない日）は途切れる。今日まだ0件でも途切れない。
+  Streak childStreak(String childId, String today) => _streak(today, (d) {
+        final ks = tasks.where((k) => k.child == childId && k.date == d && !k.off).toList();
+        if (ks.isEmpty) return null; // 予定なし
+        return ks.any((k) => k.done);
+      });
+
+  /// 「みんなのれんぞく」。その日に予定のある子どもが全員1つ以上できた日が続く。
+  Streak familyStreak(String today) => _streak(today, (d) {
+        final ks = tasks.where((k) => k.date == d && !k.off).toList();
+        if (ks.isEmpty) return null;
+        final kids = ks.map((k) => k.child).toSet();
+        return kids.every((c) => ks.any((k) => k.child == c && k.done));
+      });
+
+  Streak _streak(String today, bool? Function(String d) dayOk) {
+    if (gen.isEmpty) return const Streak(0, 0);
+    final first = (gen.toList()..sort()).first;
+    final days = <String>[];
+    for (var d = first; d.compareTo(today) <= 0; d = Tz.addDays(d, 1)) {
+      days.add(d);
+      if (days.length > 800) break;
+    }
+    var run = 0, best = 0;
+    for (final d in days) {
+      if (!gen.contains(d)) {
+        run = 0;
+        continue;
+      }
+      final ok = dayOk(d);
+      if (ok == null) continue; // おやすみの日
+      if (ok) {
+        run++;
+        if (run > best) best = run;
+      } else if (d != today) {
+        run = 0; // 今日は途中なので途切れない
+      }
+    }
+    return Streak(run, best);
+  }
+
+  /// みけの経験値 = みんなができた数（自分で追加した予定は数えない）
+  int get catXp => tasks.where((k) => k.done && !k.own).length;
+}
+
+/// レベル L に必要な累計経験値
+int xpForLevel(int l) => 5 * l * (l - 1);
+int levelOf(int xp) {
+  var l = 1;
+  while (l < 99 && xp >= xpForLevel(l + 1)) {
+    l++;
+  }
+  return l;
+}
+
+/// 成長の段階 0..3（子ねこ／こねこ／おおきいねこ／でんせつ）
+int catStage(int level) => level < 5 ? 0 : level < 10 ? 1 : level < 20 ? 2 : 3;

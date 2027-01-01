@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'cat.dart';
 import 'child_screen.dart';
 import 'logic.dart';
 import 'model.dart';
@@ -31,7 +32,8 @@ class BoardScreen extends StatelessWidget {
                         _Header(store, now, period),
                         const SizedBox(height: 14),
                         Expanded(
-                          child: Column(children: [
+                          child: Stack(alignment: Alignment.center, children: [
+                           Column(children: [
                             for (var r = 0; r < 2; r++) ...[
                               if (r == 1) const SizedBox(height: 14),
                               Expanded(
@@ -40,13 +42,15 @@ class BoardScreen extends StatelessWidget {
                                     if (c == 1) const SizedBox(width: 14),
                                     Expanded(
                                       child: r * 2 + c < s.children.length
-                                          ? _ChildCard(store, s.children[r * 2 + c], period)
+                                          ? _ChildCard(store, s.children[r * 2 + c], period, r, c)
                                           : const SizedBox(),
                                     ),
                                   ],
                                 ]),
                               ),
                             ],
+                           ]),
+                           CatBadge(store),
                           ]),
                         ),
                         const SizedBox(height: 14),
@@ -73,8 +77,8 @@ class _Header extends StatelessWidget {
       height: 64,
       child: Row(children: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('${now.month}月${now.day}日', style: ts(30, w: FontWeight.w800, h: 1.1)),
-          Text('${wdName(now.weekday)}ようび', style: ts(17, c: inkSoft)),
+          Text(lang == 'en' ? '${monthNamesEn[now.month - 1]} ${now.day}' : '${now.month}月${now.day}日', style: ts(30, w: FontWeight.w800, h: 1.1)),
+          Text(lang == 'en' ? weekdayLongEn[now.weekday - 1] : '${wdName(now.weekday)}ようび', style: ts(17, c: inkSoft)),
         ]),
         const SizedBox(width: 18),
         if (store.s.sample)
@@ -83,6 +87,16 @@ class _Header extends StatelessWidget {
             decoration: BoxDecoration(color: const Color(0xFFFFE9A8), borderRadius: BorderRadius.circular(20)),
             child: Text(t('sample_badge'), style: ts(14, w: FontWeight.w800, c: const Color(0xFF7A5A00))),
           ),
+        const SizedBox(width: 10),
+        Builder(builder: (_) {
+          final fs = store.s.familyStreak(store.today);
+          if (fs.current == 0) return const SizedBox();
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: const Color(0xFFFFE2C2), borderRadius: BorderRadius.circular(20)),
+            child: Text('🔥 ${t('family_streak')} ${t('streak_n').replaceAll('{n}', '${fs.current}')}', style: ts(14, w: FontWeight.w800, c: const Color(0xFF8A4B00))),
+          );
+        }),
         const Spacer(),
         Container(
           padding: const EdgeInsets.all(5),
@@ -109,7 +123,18 @@ class _Header extends StatelessWidget {
               ),
           ]),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
+        Material(
+          color: Colors.white,
+          shape: const StadiumBorder(side: BorderSide(color: lineColor, width: 1.6)),
+          child: InkWell(
+            key: const ValueKey('lang'),
+            customBorder: const StadiumBorder(),
+            onTap: () => setLang(lang == 'en' ? 'ja' : 'en', store),
+            child: SizedBox(width: 72, height: 56, child: Center(child: Text('🌐 ${t('lang_btn')}', style: ts(15, w: FontWeight.w800)))),
+          ),
+        ),
+        const SizedBox(width: 12),
         Material(
           color: Colors.white,
           shape: const CircleBorder(side: BorderSide(color: lineColor, width: 1.6)),
@@ -126,10 +151,10 @@ class _Header extends StatelessWidget {
 }
 
 class _ChildCard extends StatelessWidget {
-  const _ChildCard(this.store, this.c, this.period);
+  const _ChildCard(this.store, this.c, this.period, this.row, this.col);
   final Store store;
   final Child c;
-  final int period;
+  final int period, row, col;
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +169,7 @@ class _ChildCard extends StatelessWidget {
       for (var p = 0; p < period; p++) ...s.tasksOf(c.id, today, p).where((k) => k.status == 'todo')
     ];
     final p = c.pal;
+    final streak = s.childStreak(c.id, today);
     return Material(
       color: Color(p.soft),
       borderRadius: BorderRadius.circular(28),
@@ -158,21 +184,32 @@ class _ChildCard extends StatelessWidget {
             border: Border.all(color: Color(p.accent).withValues(alpha: .25), width: 2),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Avatar(c, size: 58),
-              const SizedBox(width: 14),
-              Expanded(child: Text(c.name, style: ts(28, w: FontWeight.w800), overflow: TextOverflow.ellipsis)),
-              _Ring(done: doneN, total: active.length, color: Color(p.accent), deep: Color(p.deep)),
-            ]),
+            Padding(
+              padding: EdgeInsets.only(left: row == 1 && col == 1 ? 52 : 0, right: row == 1 && col == 0 ? 52 : 0),
+              child: Row(children: [
+                Avatar(c, size: 58),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(c.name, style: ts(28, w: FontWeight.w800, h: 1.1), overflow: TextOverflow.ellipsis),
+                    if (streak.current > 0) Text(t('streak_chip').replaceAll('{n}', '${streak.current}'), style: ts(14, w: FontWeight.w800, c: const Color(0xFFD9541E))),
+                  ]),
+                ),
+                _Ring(done: doneN, total: active.length, color: Color(p.accent), deep: Color(p.deep)),
+              ]),
+            ),
             const SizedBox(height: 10),
             Expanded(child: _Next(c: c, todo: todo, active: active, sub: sub, doneN: doneN)),
-            Row(children: [
+            Padding(
+              padding: EdgeInsets.only(left: row == 0 && col == 1 ? 52 : 0),
+              child: Row(children: [
               if (todo.length > 1) Chip2(t('others_n').replaceAll('{n}', '${todo.length - 1}'), bg: Colors.white, fg: Color(p.deep), size: 16),
               if (over.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 Flexible(child: Chip2('⏰ ${t('left_over').replaceAll('{p}', periodNames[over.first.period]).replaceAll('{n}', '${over.length}')}', bg: const Color(0xFFFFE2C2), fg: const Color(0xFF8A4B00), size: 15)),
               ],
             ]),
+            ),
           ]),
         ),
       ),

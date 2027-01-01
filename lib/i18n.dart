@@ -316,8 +316,8 @@ const Map<String, String> _en = {
   'れんぞく': ' in a row',
   'みんなのれんぞく': 'Family streak',
   'レベル': 'Level',
-  'みけ': 'Mike',
-  'みんなで がんばると みけが せいちょうするよ！': 'When everyone works hard, Mike grows!',
+  'かぼす': 'Kabosu',
+  'みんなで がんばると かぼすが せいちょうするよ！': 'When everyone works hard, Kabosu grows!',
   'つぎのレベルまで': 'To next level',
 
 

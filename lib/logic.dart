@@ -423,7 +423,7 @@ String? _validate(AppState s) {
   return null;
 }
 
-// ======================= れんぞく・みけのレベル =======================
+// ======================= れんぞく・かぼすのレベル =======================
 class Streak {
   const Streak(this.current, this.best);
   final int current, best;
@@ -472,7 +472,7 @@ extension Growth on AppState {
     return Streak(run, best);
   }
 
-  /// みけの経験値 = みんなができた数（自分で追加した予定は数えない）
+  /// かぼすの経験値 = みんなができた数（自分で追加した予定は数えない）
   int get catXp => tasks.where((k) => k.done && !k.own).length;
 }
 

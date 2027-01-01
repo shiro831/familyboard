@@ -9,7 +9,7 @@ const catNames = ['こねこ', 'わかねこ', 'ぼうけんねこ', 'でんせ�
 
 String catAsset(int stage) => 'assets/cat/cat${stage + 1}.png';
 
-/// ボード中央に置く、みんなで育てるねこ「みけ」
+/// ボード中央に置く、みんなで育てるねこ「かぼす」
 class CatBadge extends StatefulWidget {
   const CatBadge(this.store, {super.key, this.size = 128});
   final Store store;

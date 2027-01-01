@@ -18,8 +18,23 @@ class CatBadge extends StatefulWidget {
 
 class _CatBadgeState extends State<CatBadge> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat(reverse: true);
+  // 達成した人のほうへ斜めにジャンプするアニメーション（1回 1.1 秒）
+  late final AnimationController _j = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))
+    ..addListener(() {
+      if (_j.value < _lastJ) _turn++;
+      _lastJ = _j.value;
+    });
+  double _lastJ = 0;
+  int _turn = 0;
+  @override
+  void initState() {
+    super.initState();
+    _j.repeat();
+  }
+
   @override
   void dispose() {
+    _j.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -33,6 +48,15 @@ class _CatBadgeState extends State<CatBadge> with SingleTickerProviderStateMixin
     final cur = xpForLevel(lv), nxt = xpForLevel(lv + 1);
     final prog = ((xp - cur) / (nxt - cur)).clamp(0.0, 1.0);
     final sz = widget.size;
+    // いまの時間帯をぜんぶ達成した子（カード番号 0..3）
+    final winners = <int>[];
+    for (var i = 0; i < s.children.length && i < 4; i++) {
+      final act = s.tasksOf(s.children[i].id, widget.store.today, widget.store.period).where((k) => !k.off).toList();
+      if (act.isNotEmpty && act.every((k) => k.done)) winners.add(i);
+    }
+    final jumping = winners.isNotEmpty;
+    final tgt = jumping ? winners[_turn % winners.length] : 0;
+    final dx = tgt % 2 == 0 ? -1.0 : 1.0, dy = tgt < 2 ? -1.0 : 1.0;
     List<(String, double, double)> orbitItems(int lv) {
       final n = math.min(lv - 1, catItems.length);
       final shown = [for (var i = math.max(0, n - 6); i < n; i++) catItems[i][0]];
@@ -67,11 +91,39 @@ class _CatBadgeState extends State<CatBadge> with SingleTickerProviderStateMixin
                 child: AnimatedBuilder(
                   animation: _c,
                   builder: (_, child) => Transform.translate(offset: Offset(0, -3 * math.sin(_c.value * math.pi)), child: child),
-                  child: Padding(padding: const EdgeInsets.all(8), child: Image.asset(catAsset(st), fit: BoxFit.contain, filterQuality: FilterQuality.medium)),
+                  child: Opacity(opacity: jumping ? 0 : 1, child: Padding(padding: const EdgeInsets.all(8), child: Image.asset(catAsset(st), fit: BoxFit.contain, filterQuality: FilterQuality.medium))),
                 ),
               ),
             ),
           ),
+          if (jumping)
+            Positioned(
+              top: 0,
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _j,
+                  builder: (_, child) {
+                    final h = math.sin(_j.value * math.pi);
+                    return Transform.translate(offset: Offset(dx * 46 * h, dy * 46 * h - 6 * h), child: Transform.rotate(angle: dx * .12 * h, child: child));
+                  },
+                  child: SizedBox(width: sz, height: sz, child: Padding(padding: const EdgeInsets.all(8), child: Image.asset(catAsset(st), fit: BoxFit.contain))),
+                ),
+              ),
+            ),
+          if (jumping)
+            Positioned(
+              top: dy < 0 ? -84 : sz * .62,
+              left: dx > 0 ? sz + 34 : null,
+              right: dx < 0 ? sz + 34 : null,
+              child: IgnorePointer(
+                child: Container(
+                  key: const ValueKey('yatta_bubble'),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE0A100), width: 3), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3))]),
+                  child: Text('${s.children[tgt].name} ${t('yatta')}', style: ts(22, w: FontWeight.w900, c: const Color(0xFFD9541E)), maxLines: 1),
+                ),
+              ),
+            ),
           for (final e in orbitItems(lv)) Positioned(left: e.$2, top: e.$3, child: _ItemDot(e.$1)),
           Positioned(
             bottom: 0,

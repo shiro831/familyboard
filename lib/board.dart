@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
 import 'cat.dart';
-import 'celebrate.dart';
 import 'weather.dart';
 import 'child_screen.dart';
 import 'logic.dart';
@@ -230,7 +229,7 @@ class _ChildCard extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 10),
-            Expanded(child: _Next(c: c, todo: todo, active: active, sub: sub, doneN: doneN, period: period, stage: catStage(levelOf(s.catXp)))),
+            Expanded(child: _Next(c: c, todo: todo, active: active, sub: sub, doneN: doneN, period: period)),
             Padding(
               padding: EdgeInsets.only(left: row == 0 && col == 1 ? 52 : 0),
               child: Row(children: [
@@ -268,8 +267,8 @@ class _Ring extends StatelessWidget {
 }
 
 class _Next extends StatelessWidget {
-  const _Next({required this.c, required this.todo, required this.active, required this.sub, required this.doneN, required this.period, required this.stage});
-  final int period, stage;
+  const _Next({required this.c, required this.todo, required this.active, required this.sub, required this.doneN, required this.period});
+  final int period;
   final Child c;
   final List<Task> todo, active, sub;
   final int doneN;
@@ -301,19 +300,9 @@ class _Next extends StatelessWidget {
       body = Text('🤚 ${t('sub_wait')}', style: ts(20, w: FontWeight.w800));
     } else if (active.isNotEmpty && doneN == active.length) {
       body = Row(children: [
-        JumpCat(stage: stage, size: 84),
+        const Text('🎆', style: TextStyle(fontSize: 44, fontFamilyFallback: fontFallback)),
         const SizedBox(width: 10),
-        Expanded(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('🎆 ${t('period_all').replaceAll('{p}', periodNames[period])}', style: ts(22, w: FontWeight.w900, c: const Color(0xFF7A4B00)), maxLines: 2),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFE0A100), width: 2)),
-              child: Text(t('yatta'), style: ts(20, w: FontWeight.w900, c: const Color(0xFFD9541E))),
-            ),
-          ]),
-        ),
+        Expanded(child: Text(t('period_all').replaceAll('{p}', periodNames[period]), style: ts(26, w: FontWeight.w900, c: const Color(0xFF7A4B00)))),
       ]);
     } else {
       body = Row(children: [

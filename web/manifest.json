@@ -1,12 +1,12 @@
 {
-    "name": "family_board",
-    "short_name": "family_board",
+    "name": "Family Board",
+    "short_name": "Family Board",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FFFAF2",
+    "theme_color": "#FFFAF2",
+    "description": "家族のやることボード",
+    "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -67,4 +67,12 @@ void main() {
     expect(s.catXp, 2);
     expect(Tz.isDate('2025-06-02'), true);
   });
+
+  test('XP: 1日20まで。れんぞくボーナスは控えめ', () {
+    expect(streakBonus(2), 0);
+    expect(streakBonus(3), 1);
+    expect(streakBonus(7), 2);
+    expect(streakBonus(30), 3);
+    expect(xpDailyCap, 20);
+  });
 }

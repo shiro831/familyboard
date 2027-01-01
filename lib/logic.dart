@@ -472,9 +472,52 @@ extension Growth on AppState {
     return Streak(run, best);
   }
 
-  /// かぼすの経験値 = みんなができた数（自分で追加した予定は数えない）
-  int get catXp => tasks.where((k) => k.done && !k.own).length;
+  /// かぼすの経験値。1日ごとに「みんなができた数（1日20まで）」＋「みんなのれんぞくボーナス」。
+  /// 自分で追加した予定は数えない。れんぞくボーナスは控えめ（3日+1 / 7日+2 / 30日+3、その日1つ以上できた時だけ）。
+  int get catXp => catXpDetail(null).total;
+
+  /// today を渡すと、その日の内訳（today の獲得・上限に達したか・ボーナス）も返す。
+  ({int total, int todayGain, int todayBonus, bool capped}) catXpDetail(String? today) {
+    final by = <String, List<Task>>{};
+    for (final k in tasks) {
+      if (k.off) continue;
+      (by[k.date] ??= []).add(k);
+    }
+    if (by.isEmpty) return (total: 0, todayGain: 0, todayBonus: 0, capped: false);
+    final dates = by.keys.toList()..sort();
+    var total = 0, run = 0, tg = 0, tb = 0;
+    var capped = false;
+    for (var d = dates.first; d.compareTo(dates.last) <= 0; d = Tz.addDays(d, 1)) {
+      final ks = by[d];
+      if (!gen.contains(d) && (ks == null || ks.isEmpty)) {
+        run = 0;
+        continue;
+      }
+      if (ks == null || ks.isEmpty) continue; // 予定のない日はおやすみ
+      final done = ks.where((k) => k.done && !k.own).length;
+      final anyDone = ks.any((k) => k.done);
+      final kids = ks.map((k) => k.child).toSet();
+      final allOk = kids.every((c) => ks.any((k) => k.child == c && k.done));
+      if (allOk) {
+        run++;
+      } else if (d != today) {
+        run = 0;
+      }
+      final base = done > xpDailyCap ? xpDailyCap : done;
+      final bonus = (allOk && anyDone) ? streakBonus(run) : 0;
+      total += base + bonus;
+      if (d == today) {
+        tg = base + bonus;
+        tb = bonus;
+        capped = done >= xpDailyCap;
+      }
+    }
+    return (total: total, todayGain: tg, todayBonus: tb, capped: capped);
+  }
 }
+
+const xpDailyCap = 20;
+int streakBonus(int run) => run >= 30 ? 3 : run >= 7 ? 2 : run >= 3 ? 1 : 0;
 
 /// レベル N → N+1 に必要な経験値（上がるほど少しずつ増えるが、緩やか）
 int xpToNext(int l) => 10 + l;

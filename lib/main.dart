@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'board.dart';
+import 'cat.dart';
 import 'logic.dart';
 import 'strings.dart';
 import 'repo.dart';
@@ -34,6 +35,7 @@ class _AppState extends State<FamilyBoardApp> with WidgetsBindingObserver {
   int _errSeq = 0;
   int _dateSeq = 0;
   int _maxLv = 0;
+  int _maxStage = 0;
 
   Store get st => widget.store;
 
@@ -44,6 +46,7 @@ class _AppState extends State<FamilyBoardApp> with WidgetsBindingObserver {
     _errSeq = st.saveErrorSeq;
     _dateSeq = st.dateChangeSeq;
     _maxLv = levelOf(st.s.catXp);
+    _maxStage = catStage(_maxLv);
     st.addListener(_onStore);
     _t = Timer.periodic(const Duration(seconds: 2), (_) => _idle());
   }
@@ -79,7 +82,12 @@ class _AppState extends State<FamilyBoardApp> with WidgetsBindingObserver {
     if (lv > _maxLv) {
       _maxLv = lv;
       toast(ctx, t('level_up').replaceAll('{n}', '$lv'));
+      final sg = catStage(lv);
+      if (sg > _maxStage) showEvolve(ctx, sg);
+    } else if (lv < _maxLv) {
+      _maxLv = lv;
     }
+    _maxStage = catStage(lv);
     if (st.staleNotice) {
       st.staleNotice = false;
       toast(ctx, tr('ひょうじを あたらしくしました。もういちど ためしてね'));

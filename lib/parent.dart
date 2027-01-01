@@ -409,7 +409,7 @@ Future<void> editTemplate(BuildContext context, Store st, Template? orig, bool c
         coop: chore,
       );
   final name = TextEditingController(text: x.name);
-  var includeToday = false;
+  var includeToday = true;
   String? err;
   var once = x.kind == 'once';
   var onceDate = x.date ?? st.today;

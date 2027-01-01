@@ -4,6 +4,7 @@ import 'model.dart';
 import 'store.dart';
 import 'strings.dart';
 import 'tz.dart';
+import 'weather.dart';
 import 'ui.dart';
 
 const _modeLabels = {
@@ -140,6 +141,7 @@ class _ParentScreenState extends State<ParentScreen> {
     ('🤚', 'm_chores'),
     ('✏️', 'm_today'),
     ('🎯', 'm_goals'),
+    ('🌤️', 'm_weather'),
     ('⚙️', 'm_home'),
   ];
 
@@ -198,6 +200,8 @@ class _ParentScreenState extends State<ParentScreen> {
         return TodayPage(st);
       case 4:
         return GoalsPage(st);
+      case 5:
+        return WeatherPage(st);
       default:
         return HomePage(st);
     }
@@ -972,4 +976,109 @@ Future<void> confirmRestore(BuildContext context, Store st, String text) async {
     final done = await st.restore(n);
     if (context.mounted && done) toast(context, '復元しました');
   }
+}
+
+
+// ======================= 天気 =======================
+class WeatherPage extends StatefulWidget {
+  const WeatherPage(this.st, {super.key});
+  final Store st;
+  @override
+  State<WeatherPage> createState() => _WeatherPageState();
+}
+
+class _WeatherPageState extends State<WeatherPage> {
+  final q = TextEditingController();
+  List<({String name, double lat, double lon})> found = [];
+  String? msg;
+  bool busy = false;
+
+  Future<void> _search() async {
+    final text = q.text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      busy = true;
+      msg = null;
+    });
+    try {
+      final r = await Weather.I.search(text, lang == 'en' ? 'en' : 'ja');
+      setState(() {
+        found = r;
+        msg = r.isEmpty ? '見つかりませんでした' : null;
+      });
+    } catch (_) {
+      setState(() => msg = '検索できませんでした。ネットワークを確認してください');
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Weather.I,
+        builder: (context, _) {
+          final w = Weather.I;
+          return PageBox(
+            title: '天気',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('ボード上部に、その日の天気と気温を表示します。', style: ts(16, w: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Text('天気の取得には Open-Meteo（無料の天気サービス）を使います。送るのは「場所の緯度・経度」だけで、家族の名前や記録は送りません。設定はこのブラウザにだけ保存されます。', style: ts(14, c: inkSoft, h: 1.5)),
+              ])),
+              label('表示'),
+              Wrap(spacing: 8, children: [
+                Pill('表示する', w.on, () => w.update(on_: true), color: ink),
+                Pill('表示しない', !w.on, () => w.update(on_: false), color: ink),
+              ]),
+              label('気温の単位'),
+              Wrap(spacing: 8, children: [
+                Pill('°C（摂氏）', !w.fahrenheit, () => w.update(f: false), color: ink),
+                Pill('°F（華氏）', w.fahrenheit, () => w.update(f: true), color: ink),
+              ]),
+              label('いまの場所'),
+              card(Row(children: [
+                const Text('📍', style: TextStyle(fontSize: 28, fontFamilyFallback: fontFallback)),
+                const SizedBox(width: 10),
+                Expanded(child: Text(w.place.isEmpty ? '未設定' : w.place, style: ts(20, w: FontWeight.w800))),
+                if (w.on)
+                  Text(
+                    w.temp != null ? '${Weather.icon(w.code)} ${w.temp!.round()}°${w.fahrenheit ? 'F' : 'C'}' : (w.failed ? '取得できません' : '取得中…'),
+                    style: ts(18, w: FontWeight.w700, c: inkSoft),
+                  ),
+              ])),
+              label('場所を変える（都市名で検索）'),
+              Row(children: [
+                Expanded(child: TextField(controller: q, key: const ValueKey('wx_q'), style: ts(20), decoration: deco('例: Tokyo / Los Angeles / 東京'), onSubmitted: (_) => _search())),
+                const SizedBox(width: 10),
+                BigButton(busy ? '…' : '検索', key: const ValueKey('wx_search'), onTap: busy ? () {} : _search),
+              ]),
+              if (msg != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(msg!, style: ts(14, c: const Color(0xFFB3261E)))),
+              const SizedBox(height: 8),
+              for (final r in found)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        w.update(name: r.name, la: r.lat, lo_: r.lon);
+                        setState(() => found = []);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: lineColor, width: 1.6)),
+                        child: Row(children: [
+                          const Text('📍  '),
+                          Expanded(child: Text(r.name, style: ts(18, w: FontWeight.w700))),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          );
+        },
+      );
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'calendar.dart';
 import 'logic.dart';
 import 'model.dart';
 import 'store.dart';
@@ -352,6 +353,8 @@ class _ChildScreenState extends State<ChildScreen> {
       BigButton(t('add_own'), key: const ValueKey('add_own'), color: Color(p.accent), width: double.infinity, onTap: () => _addDialog(context, c)),
       const SizedBox(height: 10),
       BigButton(reorder ? 'ならびかえ おわり' : '↕ ならびかえ', key: const ValueKey('reorder'), outlined: !reorder, color: Color(p.deep), width: double.infinity, onTap: () => setState(() => reorder = !reorder)),
+      const SizedBox(height: 10),
+      BigButton(t('calendar'), key: const ValueKey('calendar'), icon: '📅', outlined: true, color: Color(p.deep), width: double.infinity, onTap: () => openCalendar(context, st, c)),
       const SizedBox(height: 10),
       BigButton(t('sticker_book'), key: const ValueKey('book'), icon: '🏅', outlined: true, color: const Color(0xFFB98300), width: double.infinity, onTap: () => _book(context, c)),
     ]);

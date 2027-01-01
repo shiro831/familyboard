@@ -60,7 +60,14 @@ void main() {
     expect(catStage(3), 1);
     expect(catStage(16), 7);
     expect(catStage(20), 9);
-    expect(catStage(60), 9);
+    expect(catStage(29), 9);
+    expect(catStage(30), 10);
+    expect(catStage(40), 11);
+    expect(catStage(50), 12);
+    expect(catStage(60), 13);
+    expect(catStage(99), 13);
+    expect(catItems.length, 59);
+    expect(catNames.length, stageLevels.length);
     final s = mk();
     s.addOwn('c1', '2025-06-02', 1, 'x', '⭐', null);
     s.complete(s.tasks.single.id, '2025-06-02', 1);

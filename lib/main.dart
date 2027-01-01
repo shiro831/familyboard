@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'board.dart';
 import 'cat.dart';
+import 'weather.dart';
 import 'logic.dart';
 import 'strings.dart';
 import 'repo.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
   final repo = await HiveRepo.open();
   final store = Store(repo);
   await store.init();
+  Weather.I.load(store.s.tz);
   runApp(FamilyBoardApp(store));
 }
 

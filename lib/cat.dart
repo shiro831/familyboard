@@ -5,16 +5,6 @@ import 'store.dart';
 import 'strings.dart';
 import 'ui.dart';
 
-const catNames = ['こねこ', 'すずねこ', 'スカーフねこ', 'ぼうしねこ', 'ぼうけんねこ', 'ナイトねこ', 'おうじねこ', 'おうさまねこ', 'でんせつのねこ', 'ほしのまもりねこ'];
-
-/// レベルごとに増える「もちもの」（Lv2から）
-const catItems = [
-  ['🐟', 'さかな'], ['🧶', 'けいとだま'], ['🥛', 'ミルク'], ['⚽', 'ボール'], ['🌸', 'はな'],
-  ['🎒', 'おべんとう'], ['🍙', 'おにぎり'], ['🏆', 'トロフィー'], ['🎀', 'リボン'], ['📚', 'ほん'],
-  ['🎈', 'ふうせん'], ['🔭', 'ぼうえんきょう'], ['🗺️', 'ちず'], ['🍡', 'おだんご'], ['🎐', 'ふうりん'],
-  ['🪁', 'たこ'], ['🎆', 'はなび'], ['💎', 'ほうせき'], ['👑', 'きんのかんむり'],
-];
-
 String catAsset(int stage) => 'assets/cat/cat${stage + 1}.png';
 
 /// ボード中央に置く、みんなで育てるねこ「かぼす」
@@ -194,7 +184,7 @@ Future<void> openCat(BuildContext context, Store store) {
             Align(alignment: Alignment.centerLeft, child: Text(t('items'), style: ts(16, w: FontWeight.w800, c: inkSoft))),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 6, children: [
-              for (var i = 0; i < catItems.length; i++)
+              for (var i = 0; i < catItems.length && i < lv - 1 + 3; i++)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(color: lv >= i + 2 ? Colors.white : const Color(0xFFF1ECE0), borderRadius: BorderRadius.circular(14), border: Border.all(color: lineColor)),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'cat.dart';
+import 'weather.dart';
 import 'child_screen.dart';
 import 'logic.dart';
 import 'model.dart';
@@ -80,7 +81,30 @@ class _Header extends StatelessWidget {
           Text(lang == 'en' ? '${monthNamesEn[now.month - 1]} ${now.day}' : '${now.month}月${now.day}日', style: ts(30, w: FontWeight.w800, h: 1.1)),
           Text(lang == 'en' ? weekdayLongEn[now.weekday - 1] : '${wdName(now.weekday)}ようび', style: ts(17, c: inkSoft)),
         ]),
-        const SizedBox(width: 18),
+        const SizedBox(width: 10),
+        ListenableBuilder(
+          listenable: Weather.I,
+          builder: (_, __) {
+            final w = Weather.I;
+            if (!w.on || w.temp == null) return const SizedBox();
+            final hl = (w.hi != null && w.lo != null) ? '  ${w.deg(w.hi!)}/${w.deg(w.lo!)}' : '';
+            return Container(
+              key: const ValueKey('weather'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              margin: const EdgeInsets.only(right: 0),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: lineColor, width: 1.6)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(Weather.icon(w.code), style: const TextStyle(fontSize: 26, fontFamilyFallback: fontFallback)),
+                const SizedBox(width: 6),
+                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text('${w.temp!.round()}°${w.fahrenheit ? 'F' : 'C'}', style: ts(20, w: FontWeight.w800, h: 1.05)),
+                  if (hl.isNotEmpty) Text(hl.trim(), style: ts(12, c: inkSoft, w: FontWeight.w700, h: 1.1)),
+                ]),
+              ]),
+            );
+          },
+        ),
+        const SizedBox(width: 6),
         if (store.s.sample)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -94,7 +118,7 @@ class _Header extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(color: const Color(0xFFFFE2C2), borderRadius: BorderRadius.circular(20)),
-            child: Text('🔥 ${t('family_streak')} ${t('streak_n').replaceAll('{n}', '${fs.current}')}', style: ts(14, w: FontWeight.w800, c: const Color(0xFF8A4B00))),
+            child: Text('🔥 ${t('streak_n').replaceAll('{n}', '${fs.current}')}', style: ts(14, w: FontWeight.w800, c: const Color(0xFF8A4B00))),
           );
         }),
         const Spacer(),

@@ -99,28 +99,41 @@ class _CatBadgeState extends State<CatBadge> with SingleTickerProviderStateMixin
           if (jumping)
             Positioned(
               top: 0,
+              left: 12,
               child: IgnorePointer(
                 child: AnimatedBuilder(
                   animation: _j,
-                  builder: (_, child) {
+                  builder: (_, __) {
                     final h = math.sin(_j.value * math.pi);
-                    return Transform.translate(offset: Offset(dx * 46 * h, dy * 46 * h - 6 * h), child: Transform.rotate(angle: dx * .12 * h, child: child));
+                    final off = Offset(dx * 64 * h, dy * 60 * h - 8 * h);
+                    return SizedBox(
+                      width: sz,
+                      height: sz,
+                      child: Stack(clipBehavior: Clip.none, children: [
+                        Transform.translate(
+                          offset: off,
+                          child: Transform.rotate(angle: dx * .42 * h, child: Padding(padding: const EdgeInsets.all(4), child: Image.asset(catAsset(st), fit: BoxFit.contain))),
+                        ),
+                        Positioned(
+                          left: sz / 2 - 85 + off.dx - dx * 24,
+                          top: -58 + off.dy,
+                          child: SizedBox(
+                            key: const ValueKey('yatta_bubble'),
+                            width: 170,
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              Container(
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFF9A7B5B), width: 2)),
+                                child: FittedBox(fit: BoxFit.scaleDown, child: Text(t('yatta'), style: ts(22, w: FontWeight.w900, c: ink), maxLines: 1)),
+                              ),
+                              CustomPaint(size: const Size(20, 12), painter: _TailPainter()),
+                            ]),
+                          ),
+                        ),
+                      ]),
+                    );
                   },
-                  child: SizedBox(width: sz, height: sz, child: Padding(padding: const EdgeInsets.all(8), child: Image.asset(catAsset(st), fit: BoxFit.contain))),
-                ),
-              ),
-            ),
-          if (jumping)
-            Positioned(
-              top: dy < 0 ? -84 : sz * .62,
-              left: dx > 0 ? sz + 34 : null,
-              right: dx < 0 ? sz + 34 : null,
-              child: IgnorePointer(
-                child: Container(
-                  key: const ValueKey('yatta_bubble'),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE0A100), width: 3), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3))]),
-                  child: Text('${s.children[tgt].name} ${t('yatta')}', style: ts(22, w: FontWeight.w900, c: const Color(0xFFD9541E)), maxLines: 1),
                 ),
               ),
             ),
@@ -273,4 +286,28 @@ Future<void> openCat(BuildContext context, Store store) {
       },
     );
   });
+}
+
+class _TailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..lineTo(size.width, 0);
+    canvas.drawPath(path, Paint()..color = Colors.white);
+    canvas.drawPath(
+        Path()
+          ..moveTo(0, 0)
+          ..lineTo(size.width / 2, size.height)
+          ..lineTo(size.width, 0),
+        Paint()
+          ..color = const Color(0xFF9A7B5B)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
+    canvas.drawRect(Rect.fromLTWH(2, -2, size.width - 4, 3), Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
 }

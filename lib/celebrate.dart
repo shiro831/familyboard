@@ -160,17 +160,15 @@ class _FxPainter extends CustomPainter {
   bool shouldRepaint(_FxPainter o) => o.v != v;
 }
 
-/// ずっとジャンプするかぼす（トップ画面の金色カード用）
-class JumpCat extends StatefulWidget {
-  const JumpCat({super.key, required this.stage, this.size = 88});
-  final int stage;
-  final double size;
+/// 達成したカードのまわりで、ずっと打ち上がる花火とキラキラ
+class FireworksLoop extends StatefulWidget {
+  const FireworksLoop({super.key});
   @override
-  State<JumpCat> createState() => _JumpCatState();
+  State<FireworksLoop> createState() => _FireworksLoopState();
 }
 
-class _JumpCatState extends State<JumpCat> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))..repeat();
+class _FireworksLoopState extends State<FireworksLoop> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))..repeat();
   @override
   void dispose() {
     _c.dispose();
@@ -178,16 +176,46 @@ class _JumpCatState extends State<JumpCat> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: widget.size,
-        height: widget.size + 16,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (_, child) {
-            final h = math.sin(_c.value * math.pi).abs() * 16;
-            return Align(alignment: Alignment.bottomCenter, child: Transform.translate(offset: Offset(0, -h), child: child));
-          },
-          child: SizedBox(height: widget.size, child: Image.asset(catAsset(widget.stage), fit: BoxFit.contain)),
-        ),
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedBuilder(animation: _c, builder: (_, __) => CustomPaint(painter: _LoopPainter(_c.value), size: Size.infinite)),
       );
+}
+
+class _LoopPainter extends CustomPainter {
+  _LoopPainter(this.v);
+  final double v;
+  static const cols = [Color(0xFFFF5A9E), Color(0xFF29B6F6), Color(0xFFFFB300), Color(0xFF7E57C2), Color(0xFF26C6A0)];
+  static const spots = [(.5, .06, 0.0), (.06, .5, .33), (.93, .2, .66), (.78, .88, .15), (.3, .93, .5)];
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pt = Paint();
+    for (var i = 0; i < spots.length; i++) {
+      final sp = spots[i];
+      final lt = ((v + sp.$3) % 1.0) / .55;
+      if (lt >= 1) continue;
+      final rad = 10 + 34 * Curves.easeOut.transform(lt);
+      final cx = sp.$1 * size.width, cy = sp.$2 * size.height;
+      pt.color = cols[i % cols.length].withValues(alpha: (1 - lt).clamp(0.0, 1.0));
+      for (var k = 0; k < 14; k++) {
+        final a = k / 14 * math.pi * 2;
+        canvas.drawCircle(Offset(cx + rad * math.cos(a), cy + rad * math.sin(a)), 3.2 * (1 - lt) + 1, pt);
+      }
+    }
+    for (var i = 0; i < 8; i++) {
+      final tw = (math.sin((v * 2 + i * .37) * math.pi * 2) + 1) / 2;
+      final x = ((i * 0.137 + .08) % 1.0) * size.width, y = ((i * 0.291 + .15) % 1.0) * size.height;
+      final r = 3 + 6 * tw;
+      pt.color = const Color(0xFFFFB300).withValues(alpha: .35 + .6 * tw);
+      final path = Path()
+        ..moveTo(x, y - r)
+        ..quadraticBezierTo(x, y, x + r, y)
+        ..quadraticBezierTo(x, y, x, y + r)
+        ..quadraticBezierTo(x, y, x - r, y)
+        ..quadraticBezierTo(x, y, x, y - r);
+      canvas.drawPath(path, pt);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LoopPainter o) => o.v != v;
 }

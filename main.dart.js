@@ -8668,7 +8668,7 @@ Ja:function Ja(){this.a=$},
 aKP(a){var s=A.asn(),r=A.dn(null,t.H)
 return new A.B1(a,new A.adI(),s,r,$.ay())},
 aCs(a){var s,r,q,p,o,n,m,l,k,j,i,h="reading",g=null,f=A.asn(),e=t.s
-f.r=A.b([new A.eK("c1","Fumi","\ud83d\ude80","free",2,A.b(["reading","exercise","study","piano","drawing","chore","dekitas","baseball","soccer","basket"],e)),new A.eK("c2","Yuka","\u2600\ufe0f","choose",3,A.b(["reading","exercise","chore","drawing","piano","pet","dekitas","baseball","soccer","basket"],e)),new A.eK("c3","Kei","\ud83d\udc22","list",0,A.b(["reading","exercise","chore","tidy","drawing","dekitas","baseball","soccer","basket"],e)),new A.eK("c4","Kasumi","\ud83d\udc30","picture",4,A.b(["reading","drawing","tidy","exercise","dekitas","baseball","soccer","basket"],e))],t.Wo)
+f.r=A.b([new A.eK("c1","\u3053\u3069\u30821","\ud83d\ude80","free",2,A.b(["reading","exercise","study","piano","drawing","chore","dekitas","baseball","soccer","basket"],e)),new A.eK("c2","\u3053\u3069\u30822","\u2600\ufe0f","choose",3,A.b(["reading","exercise","chore","drawing","piano","pet","dekitas","baseball","soccer","basket"],e)),new A.eK("c3","\u3053\u3069\u30823","\ud83d\udc22","list",0,A.b(["reading","exercise","chore","tidy","drawing","dekitas","baseball","soccer","basket"],e)),new A.eK("c4","\u3053\u3069\u30824","\ud83d\udc30","picture",4,A.b(["reading","drawing","tidy","exercise","dekitas","baseball","soccer","basket"],e))],t.Wo)
 s=A.b(["c1","c2","c3","c4"],e)
 r=A.cS(a)
 q=A.da(r)

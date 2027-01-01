@@ -199,10 +199,10 @@ class Store extends ChangeNotifier {
 AppState seedSample(DateTime local) {
   final s = AppState();
   s.children = [
-    Child('c1', 'Fumi', '🚀', 2, 'free', ['reading', 'exercise', 'study', 'piano', 'drawing', 'chore', 'dekitas', 'baseball', 'soccer', 'basket']),
-    Child('c2', 'Yuka', '☀️', 3, 'choose', ['reading', 'exercise', 'chore', 'drawing', 'piano', 'pet', 'dekitas', 'baseball', 'soccer', 'basket']),
-    Child('c3', 'Kei', '🐢', 0, 'list', ['reading', 'exercise', 'chore', 'tidy', 'drawing', 'dekitas', 'baseball', 'soccer', 'basket']),
-    Child('c4', 'Kasumi', '🐰', 4, 'picture', ['reading', 'drawing', 'tidy', 'exercise', 'dekitas', 'baseball', 'soccer', 'basket']),
+    Child('c1', 'こども1', '🚀', 2, 'free', ['reading', 'exercise', 'study', 'piano', 'drawing', 'chore', 'dekitas', 'baseball', 'soccer', 'basket']),
+    Child('c2', 'こども2', '☀️', 3, 'choose', ['reading', 'exercise', 'chore', 'drawing', 'piano', 'pet', 'dekitas', 'baseball', 'soccer', 'basket']),
+    Child('c3', 'こども3', '🐢', 0, 'list', ['reading', 'exercise', 'chore', 'tidy', 'drawing', 'dekitas', 'baseball', 'soccer', 'basket']),
+    Child('c4', 'こども4', '🐰', 4, 'picture', ['reading', 'drawing', 'tidy', 'exercise', 'dekitas', 'baseball', 'soccer', 'basket']),
   ];
   final all = ['c1', 'c2', 'c3', 'c4'];
   final today = Tz.ds(local);

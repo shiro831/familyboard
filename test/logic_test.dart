@@ -9,10 +9,10 @@ import 'package:family_board/tz.dart';
 AppState base(String today) {
   final s = AppState();
   s.children = [
-    Child('c1', 'Fumi', '🚀', 0, 'free', ['reading']),
-    Child('c2', 'Yuka', '☀️', 1, 'choose', ['reading']),
-    Child('c3', 'Kei', '🐢', 2, 'list', ['reading']),
-    Child('c4', 'Kasumi', '🐰', 3, 'picture', ['reading']),
+    Child('c1', 'こども1', '🚀', 0, 'free', ['reading']),
+    Child('c2', 'こども2', '☀️', 1, 'choose', ['reading']),
+    Child('c3', 'こども3', '🐢', 2, 'list', ['reading']),
+    Child('c4', 'こども4', '🐰', 3, 'picture', ['reading']),
   ];
   return s;
 }
@@ -22,7 +22,7 @@ Template chore(AppState s, String start, List<int> days, {bool coop = true}) => 
     children: ['c1', 'c2', 'c3', 'c4'], weekdays: days, coop: coop);
 
 void main() {
-  test('2: Kasumiが絵から読書を追加し完了。本人だけにシール(完了)', () {
+  test('2: こども4が絵から読書を追加し完了。本人だけにシール(完了)', () {
     final s = base('2025-06-02');
     expect(s.addOwn('c4', '2025-06-02', 1, 'どくしょ', '📚', 'reading'), true);
     final k = s.tasks.single;

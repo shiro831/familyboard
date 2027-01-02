@@ -74,7 +74,7 @@ class _CatBadgeState extends State<CatBadge> with SingleTickerProviderStateMixin
       onTap: () => openCat(context, widget.store),
       child: SizedBox(
         width: sz + 24,
-        height: sz + 30,
+        height: sz + 44,
         child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
           Positioned(
             top: 0,
@@ -145,7 +145,8 @@ class _CatBadgeState extends State<CatBadge> with SingleTickerProviderStateMixin
               decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(16)),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text('${t('cat_name')}  ${t('lv').replaceAll('{n}', '$lv')}', style: ts(15, w: FontWeight.w800, c: Colors.white)),
-                const SizedBox(height: 3),
+                Text('XP ${fmtXp(xp - cur)}/${fmtXp(nxt - cur)}', style: ts(12, w: FontWeight.w700, c: const Color(0xFFFFE08A))),
+                const SizedBox(height: 2),
                 SizedBox(
                   width: 84,
                   height: 6,
@@ -237,6 +238,9 @@ Future<void> openCat(BuildContext context, Store store) {
               child: LinearProgressIndicator(minHeight: 14, value: ((xp - cur) / (nxt - cur)).clamp(0.0, 1.0), backgroundColor: const Color(0xFFF1ECE0), color: const Color(0xFFFFC94D)),
             ),
             const SizedBox(height: 6),
+            Text('XP ${fmtXp(xp - cur)} / ${fmtXp(nxt - cur)}', style: ts(22, w: FontWeight.w900, c: const Color(0xFFB98300))),
+            Text('${t('total_xp')} ${fmtXp(xp)}', style: ts(13, c: inkSoft, w: FontWeight.w600)),
+            const SizedBox(height: 2),
             Text(t('to_next').replaceAll('{n}', fmtXp(nxt - xp)), style: ts(16, c: inkSoft, w: FontWeight.w700)),
             const SizedBox(height: 4),
             Builder(builder: (_) {

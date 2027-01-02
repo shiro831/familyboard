@@ -472,45 +472,50 @@ extension Growth on AppState {
     return Streak(run, best);
   }
 
-  /// かぼすの経験値。1日ごとに「みんなができた数（最大10）」。
-  /// その日の予定を全員が全部できたら +5（合計15）。自分で追加した予定は数に入れない。
-  int get catXp => catXpDetail(null).total;
+  /// かぼすの経験値。1日ごとに「できた予定1つにつき 0.5pt（最大20pt）」。
+  /// その日の予定を全員が全部できたら +5pt（合計25pt）。自分で追加した予定は数に入れない。
+  double get catXp => catXpDetail(null).total;
 
   /// today を渡すと、その日の獲得（todayGain）・全部できたボーナス（todayBonus）・上限到達（capped）も返す。
-  ({int total, int todayGain, int todayBonus, bool capped}) catXpDetail(String? today) {
+  ({double total, double todayGain, double todayBonus, bool capped}) catXpDetail(String? today) {
     final by = <String, List<Task>>{};
     for (final k in tasks) {
       if (k.off) continue;
       (by[k.date] ??= []).add(k);
     }
-    var total = 0, tg = 0, tb = 0;
+    var total = 0.0, tg = 0.0, tb = 0.0;
     var capped = false;
     for (final e in by.entries) {
       final ks = e.value;
       final done = ks.where((k) => k.done && !k.own).length;
-      final base = done > xpDailyCap ? xpDailyCap : done;
+      final raw = done * xpPerTask;
+      final base = raw > xpDailyCap ? xpDailyCap : raw;
       final plan = ks.where((k) => !k.own).toList(); // 自分で追加した予定は対象外
-      final bonus = (plan.isNotEmpty && plan.every((k) => k.done)) ? xpAllDoneBonus : 0;
+      final bonus = (plan.isNotEmpty && plan.every((k) => k.done)) ? xpAllDoneBonus : 0.0;
       total += base + bonus;
       if (e.key == today) {
         tg = base + bonus;
         tb = bonus;
-        capped = done >= xpDailyCap;
+        capped = raw >= xpDailyCap;
       }
     }
     return (total: total, todayGain: tg, todayBonus: tb, capped: capped);
   }
 }
 
-const xpDailyCap = 10;
-const xpAllDoneBonus = 5;
+const xpPerTask = 0.5;
+const double xpDailyCap = 20;
+const double xpAllDoneBonus = 5;
+
+/// 経験値の表示用（整数なら小数点なし、それ以外は 0.5 単位）
+String fmtXp(num v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 
 /// レベル N → N+1 に必要な経験値
 int xpToNext(int l) => 15 + 2 * l;
 
 /// レベル L に必要な累計経験値
 int xpForLevel(int l) => 15 * (l - 1) + l * (l - 1);
-int levelOf(int xp) {
+int levelOf(num xp) {
   var l = 1;
   while (l < 99 && xp >= xpForLevel(l + 1)) {
     l++;

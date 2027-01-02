@@ -237,13 +237,13 @@ Future<void> openCat(BuildContext context, Store store) {
               child: LinearProgressIndicator(minHeight: 14, value: ((xp - cur) / (nxt - cur)).clamp(0.0, 1.0), backgroundColor: const Color(0xFFF1ECE0), color: const Color(0xFFFFC94D)),
             ),
             const SizedBox(height: 6),
-            Text(t('to_next').replaceAll('{n}', '${nxt - xp}'), style: ts(16, c: inkSoft, w: FontWeight.w700)),
+            Text(t('to_next').replaceAll('{n}', fmtXp(nxt - xp)), style: ts(16, c: inkSoft, w: FontWeight.w700)),
             const SizedBox(height: 4),
             Builder(builder: (_) {
               final d = s.catXpDetail(store.today);
-              final extra = d.todayBonus > 0 ? ' (${t('bonus').replaceAll('{n}', '${d.todayBonus}')})' : '';
-              final cap = d.capped ? '  ${t('capped').replaceAll('{n}', '$xpDailyCap')}' : '';
-              return Text('${t('today_xp').replaceAll('{n}', '${d.todayGain}')}$extra$cap', style: ts(14, c: inkSoft, w: FontWeight.w600));
+              final extra = d.todayBonus > 0 ? ' (${t('bonus').replaceAll('{n}', fmtXp(d.todayBonus))})' : '';
+              final cap = d.capped ? '  ${t('capped').replaceAll('{n}', fmtXp(xpDailyCap))}' : '';
+              return Text('${t('today_xp').replaceAll('{n}', fmtXp(d.todayGain))}$extra$cap', style: ts(14, c: inkSoft, w: FontWeight.w600));
             }),
             const SizedBox(height: 10),
             Align(alignment: Alignment.centerLeft, child: Text(t('items'), style: ts(16, w: FontWeight.w800, c: inkSoft))),

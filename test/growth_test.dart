@@ -73,12 +73,28 @@ void main() {
     s.complete(s.tasks.single.id, '2025-06-02', 1);
     expect(s.catXp, 0);
     finish(s, '2025-06-02', ['c1', 'c2']);
-    expect(s.catXp, 2 + 5); // 2件 + 全部できたボーナス
+    expect(s.catXp, 2 * 0.5 + 5); // 2件×0.5 + 全部できたボーナス
     expect(Tz.isDate('2025-06-02'), true);
   });
 
-  test('XP: 1日10まで。全部できたら+5', () {
-    expect(xpDailyCap, 10);
+  test('XP: 1つ0.5pt・1日20pt・全部できたら+5', () {
+    expect(xpPerTask, 0.5);
+    expect(xpDailyCap, 20);
+    expect(fmtXp(0.5), '0.5');
+    expect(fmtXp(5.0), '5');
+    final s = mk();
+    s.tasks.clear();
+    for (var i = 0; i < 50; i++) {
+      s.tasks.add(Task(id: 'x$i', date: '2025-06-03', child: 'c1', name: 'n', icon: '⭐', period: 0, order: i, kind: 'chore'));
+    }
+    for (var i = 0; i < 45; i++) {
+      s.tasks[i].status = 'done';
+    }
+    expect(s.catXp, 20); // 上限。ボーナスなし
+    for (final k in s.tasks) {
+      k.status = 'done';
+    }
+    expect(s.catXp, 25); // 全部できたら +5
     expect(xpAllDoneBonus, 5);
     expect(xpToNext(10), 35);
   });

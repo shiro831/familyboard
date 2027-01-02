@@ -98,4 +98,12 @@ void main() {
     expect(xpAllDoneBonus, 5);
     expect(xpToNext(10), 35);
   });
+
+  test('XP: +5は子ども全員が全部できたときだけ', () {
+    final s = mk();
+    finish(s, '2025-06-04', ['c1']);
+    expect(s.catXp, 0.5); // c1だけ全部できても、ボーナスなし
+    finish(s, '2025-06-04', ['c2']);
+    expect(s.catXp, 1.0 + 5); // 全員できた
+  });
 }

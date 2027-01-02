@@ -472,18 +472,52 @@ extension Growth on AppState {
     return Streak(run, best);
   }
 
-  /// かぼすの経験値。1日ごとに「できた予定1つにつき 0.5pt（最大20pt）」。
-  /// その日の予定を全員が全部できたら +5pt（合計25pt）。自分で追加した予定は数に入れない。
+  /// かぼすの経験値。1日ごとに「できた予定1つにつき 0.5pt（最大15pt）」。
+  /// その日の予定を子ども全員が全部できたら +5pt（合計20pt）。自分で追加した予定は数に入れない。
+  /// さらに「みんなのれんぞく」の日数に応じて、その日の獲得全体に倍率がかかる（[streakMult]）。
   double get catXp => catXpDetail(null).total;
 
-  /// today を渡すと、その日の獲得（todayGain）・全部できたボーナス（todayBonus）・上限到達（capped）も返す。
-  ({double total, double todayGain, double todayBonus, bool capped}) catXpDetail(String? today) {
+  /// 日ごとの「みんなのれんぞく」日数（全員が1つ以上できた日のみ。できていない日は 0）。
+  Map<String, int> familyRunByDate() {
     final by = <String, List<Task>>{};
     for (final k in tasks) {
       if (k.off) continue;
       (by[k.date] ??= []).add(k);
     }
-    var total = 0.0, tg = 0.0, tb = 0.0;
+    final out = <String, int>{};
+    if (gen.isEmpty || by.isEmpty) return out;
+    final first = (gen.toList()..sort()).first;
+    final last = (by.keys.toList()..sort()).last;
+    var run = 0;
+    var n = 0;
+    for (var d = first; d.compareTo(last) <= 0 && n < 5000; d = Tz.addDays(d, 1), n++) {
+      if (!gen.contains(d)) {
+        run = 0;
+        continue;
+      }
+      final ks = by[d];
+      if (ks == null || ks.isEmpty) continue; // おやすみの日
+      final kids = ks.map((k) => k.child).toSet();
+      final ok = kids.every((c) => ks.any((k) => k.child == c && k.done));
+      if (ok) {
+        run++;
+        out[d] = run;
+      } else {
+        run = 0;
+      }
+    }
+    return out;
+  }
+
+  /// today を渡すと、その日の獲得（todayGain）・全員できたボーナス（todayBonus）・上限到達（capped）・倍率（todayMult）も返す。
+  ({double total, double todayGain, double todayBonus, bool capped, double todayMult}) catXpDetail(String? today) {
+    final by = <String, List<Task>>{};
+    for (final k in tasks) {
+      if (k.off) continue;
+      (by[k.date] ??= []).add(k);
+    }
+    final runs = familyRunByDate();
+    var total = 0.0, tg = 0.0, tb = 0.0, tm = 1.0;
     var capped = false;
     for (final e in by.entries) {
       final ks = e.value;
@@ -492,39 +526,56 @@ extension Growth on AppState {
       final base = raw > xpDailyCap ? xpDailyCap : raw;
       final plan = ks.where((k) => !k.own).toList(); // 自分で追加した予定は対象外
       final bonus = (plan.isNotEmpty && plan.every((k) => k.done)) ? xpAllDoneBonus : 0.0;
-      total += base + bonus;
+      final m = streakMult(runs[e.key] ?? 0);
+      total += (base + bonus) * m;
       if (e.key == today) {
-        tg = base + bonus;
-        tb = bonus;
+        tg = (base + bonus) * m;
+        tb = bonus * m;
+        tm = m;
         capped = raw >= xpDailyCap;
       }
     }
-    return (total: total, todayGain: tg, todayBonus: tb, capped: capped);
+    return (total: total, todayGain: tg, todayBonus: tb, capped: capped, todayMult: tm);
   }
 }
 
+/// みんなのれんぞく日数による倍率
+double streakMult(int d) => d >= 30 ? 3 : d >= 10 ? 2.5 : d >= 5 ? 2 : d >= 2 ? 1.5 : 1;
+
 const xpPerTask = 0.5;
-const double xpDailyCap = 20;
+const double xpDailyCap = 15;
 const double xpAllDoneBonus = 5;
 
 /// 経験値の表示用（整数なら小数点なし、それ以外は 0.5 単位）
 String fmtXp(num v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 
-/// レベル N → N+1 に必要な経験値
-int xpToNext(int l) => 15 + 2 * l;
+/// レベル N → N+1 に必要な経験値。
+/// 毎日ぜんぶ達成（1日20pt）すると 1日に1レベル上がるように、その日の倍率に合わせて増える。
+int xpToNext(int l) => (20 * streakMult(l)).round();
 
 /// レベル L に必要な累計経験値
-int xpForLevel(int l) => 15 * (l - 1) + l * (l - 1);
+int xpForLevel(int l) {
+  var x = 0;
+  for (var i = 1; i < l; i++) {
+    x += xpToNext(i);
+  }
+  return x;
+}
+
 int levelOf(num xp) {
   var l = 1;
-  while (l < 99 && xp >= xpForLevel(l + 1)) {
+  var need = xpToNext(1);
+  var acc = 0;
+  while (l < 999 && xp >= acc + need) {
+    acc += need;
     l++;
+    need = xpToNext(l);
   }
   return l;
 }
 
-/// 姿が変わるレベル（14段階）
-const stageLevels = [1, 3, 5, 7, 9, 11, 13, 15, 17, 20, 30, 40, 50, 60];
+/// 姿が変わるレベル（14段階。毎日ぜんぶ達成なら2日ごとに進化し、26日目で最後の姿）
+const stageLevels = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27];
 int catStage(int level) {
   var st = 0;
   for (var i = 0; i < stageLevels.length; i++) {

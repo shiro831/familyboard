@@ -201,7 +201,7 @@ class _Header extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '🔥 ${t('streak_n').replaceAll('{n}', '${fs.current}')}',
+                  '🔥 ${t('streak_n').replaceAll('{n}', '${fs.current}')}${streakMult(fs.current) > 1 ? ' ×${fmtXp(streakMult(fs.current))}' : ''}',
                   style: ts(14, w: FontWeight.w800, c: const Color(0xFF8A4B00)),
                 ),
               );

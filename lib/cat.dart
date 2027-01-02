@@ -243,7 +243,8 @@ Future<void> openCat(BuildContext context, Store store) {
               final d = s.catXpDetail(store.today);
               final extra = d.todayBonus > 0 ? ' (${t('bonus').replaceAll('{n}', fmtXp(d.todayBonus))})' : '';
               final cap = d.capped ? '  ${t('capped').replaceAll('{n}', fmtXp(xpDailyCap))}' : '';
-              return Text('${t('today_xp').replaceAll('{n}', fmtXp(d.todayGain))}$extra$cap', style: ts(14, c: inkSoft, w: FontWeight.w600));
+              final mult = d.todayMult > 1 ? '  🔥 ×${fmtXp(d.todayMult)}' : '';
+              return Text('${t('today_xp').replaceAll('{n}', fmtXp(d.todayGain))}$extra$cap$mult', style: ts(14, c: inkSoft, w: FontWeight.w600));
             }),
             const SizedBox(height: 10),
             Align(alignment: Alignment.centerLeft, child: Text(t('items'), style: ts(16, w: FontWeight.w800, c: inkSoft))),
